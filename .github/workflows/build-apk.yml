@@ -1,0 +1,35 @@
+
+name: Build Domino Friends APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract project
+        run: |
+          mkdir extracted
+          unzip -q *.zip -d extracted
+
+      - name: Build APK
+        working-directory: extracted/DominoFriends
+        run: |
+          gradle :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DominoFriends-APK
+          path: extracted/DominoFriends/app/build/outputs/apk/debug/app-debug.apk
