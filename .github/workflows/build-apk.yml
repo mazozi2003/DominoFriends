@@ -1,35 +1,30 @@
 
 name: Build Domino Friends APK
-
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Extract project
-        run: |
-          mkdir extracted
-          unzip -q *.zip -d extracted
-
-      - name: Build APK
-        working-directory: extracted/DominoFriends
-        run: |
-          gradle :app:assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: DominoFriends-APK
-          path: extracted/DominoFriends/app/build/outputs/apk/debug/app-debug.apk
+          gradle-version: "8.9"
+      - name: Extract V2 project
+        run: |
+          mkdir project
+          unzip -q DominoFriends_V2_Project.zip -d project
+      - name: Build APK
+        working-directory: project
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DominoFriends-v2-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
